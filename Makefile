@@ -26,7 +26,7 @@ clean:
 	rm -r build
 
 .PHONY: push
-push: build/rescue-debian/root.squashfs
+push: build/rescue-ubuntu/root.squashfs
 ifndef TARGET
 	$(error TARGET is not set)
 endif
