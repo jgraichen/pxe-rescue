@@ -1,0 +1,45 @@
+#!ipxe
+# iPXE boot menu for sphinx (dnsmasq, TFTP root /srv/tftp).
+#
+# Expects the netboot files of build/rescue-debian/ (vmlinuz, initrd.img,
+# root.squashfs) in /srv/tftp/rescue/. Everything is loaded over TFTP from
+# the DHCP next-server; change `base` to an http:// URL to load it from a
+# web server instead.
+
+set base tftp://${next-server}/rescue
+set timeout 10000
+
+:start
+menu PXE boot
+item --gap -- Boot
+item --key l local     Boot from local disk
+item --key r rescue    Rescue system
+item --gap -- Tools
+item --key s shell     iPXE shell
+item --key b reboot    Reboot
+choose --timeout ${timeout} --default local target || goto local
+goto ${target}
+
+:local
+echo Booting from local disk...
+exit
+
+:rescue
+echo Loading rescue system from ${base}...
+kernel ${base}/vmlinuz initrd=initrd.img boot=live components autologin username=root noeject fetch=${base}/root.squashfs BOOTIF=01-${netX/mac:hexhyp} console=ttyS0,115200n8 console=tty0 || goto failed
+initrd --name initrd.img ${base}/initrd.img || goto failed
+shim ${base}/shimx64.efi || goto failed
+boot || goto failed
+
+:shell
+echo Type `exit` to return to the menu.
+shell
+goto start
+
+:reboot
+reboot
+
+:failed
+echo Boot failed, press any key to return to the menu.
+prompt
+goto start

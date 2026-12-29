@@ -23,6 +23,9 @@ bdebstrap -c rescue-debian.yml --force
 
 ### iPXE menu
 
+[`config/menu.ipxe`](config/menu.ipxe) is a complete menu that loads the
+rescue system over TFTP. The essential lines are:
+
 ```ipxe
 initrd http://.../rescue/initrd.img
 chain http://.../rescue/vmlinuz initrd=initrd.img boot=live config components autologin username=root noeject fetch=http://.../rescue-debian/root.squashfs
