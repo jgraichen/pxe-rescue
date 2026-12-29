@@ -26,6 +26,11 @@ mmdebstrap:
     - $BDEBSTRAP_HOOKS/disable-units "$1" apt-daily.timer
     - $BDEBSTRAP_HOOKS/enable-units "$1" systemd-timesyncd
 
+    # Extract signed secure boot shim
+    - chroot "$1" sh -c 'cd /tmp && apt-get --yes download shim-signed'
+    - dpkg-deb --fsys-tarfile "$1"/tmp/shim-signed_*.deb | tar -xO ./usr/lib/shim/shimx64.efi.signed.latest > "$1${BDEBSTRAP_OUTPUT_DIR?}/shimx64.efi"
+    - rm -f "$1"/tmp/shim-signed_*.deb
+
   keyrings:
     - /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
