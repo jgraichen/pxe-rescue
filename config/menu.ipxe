@@ -1,12 +1,7 @@
 #!ipxe
-# iPXE boot menu for sphinx (dnsmasq, TFTP root /srv/tftp).
-#
-# Expects the netboot files of build/rescue-debian/ (vmlinuz, initrd.img,
-# root.squashfs) in /srv/tftp/rescue/. Everything is loaded over TFTP from
-# the DHCP next-server; change `base` to an http:// URL to load it from a
-# web server instead.
 
-set base tftp://${next-server}/rescue
+# Serve /srv/tftp via HTTP too:
+set base http://${next-server}/rescue
 set timeout 10000
 
 :start
